@@ -1,5 +1,7 @@
 package com.example.first_rest_controller;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -7,21 +9,25 @@ import java.util.List;
 @RequestMapping("/api/items")
 public class ApiController {
 
+    private final ItemService itemService;
+
+    public ApiController(ItemService itemService) {
+        this.itemService = itemService;
+    }
+
     @GetMapping
     public List<ItemResponse> getAllItems() {
-        return List.of(
-                new ItemResponse(1L, "Laptop", "Available"),
-                new ItemResponse(2L, "Keyboard", "In Use")
-        );
+        return itemService.getAllItems();
     }
 
     @GetMapping("/{id}")
     public ItemResponse getItemById(@PathVariable Long id) {
-        return new ItemResponse(id, "Sample Item " + id, "Available");
+        return itemService.getItemById(id);
     }
 
     @PostMapping
-    public ItemResponse createItem(@RequestBody ItemResponse request) {
-        return new ItemResponse(99L, request.name(), "Created");
+    @ResponseStatus(HttpStatus.CREATED)
+    public ItemResponse createItem(@Valid @RequestBody ItemRequest request) {
+        return itemService.createItem(request);
     }
 }
